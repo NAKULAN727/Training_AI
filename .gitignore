@@ -1,0 +1,14 @@
+# Environment & Secrets
+.env
+
+# Python Virtual Environments & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Project Runtime Artifacts
+01_ai_chatbot/history/*.json
+*.log
+05_personal_assistant/data/*.json
