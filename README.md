@@ -1,6 +1,6 @@
-# AI Technical Training Projects (Hugging Face & Groq)
+# AI Technical Training Projects & Multi-Agent Intelligence Platform
 
-This workspace contains **six independent Python applications** sharing a **single global `.env` file** at the repository root (`HF_API_KEY` for Projects 01–03, and `GROQ_API_KEY` for Projects 04–06).
+This workspace contains **seven independent Python applications** sharing a **single global `.env` file** at the repository root (`HF_API_KEY` for Projects 01–03, `GROQ_API_KEY` for Projects 04–06, and both providers for Project 07).
 
 ## Projects Overview
 
@@ -18,6 +18,11 @@ This workspace contains **six independent Python applications** sharing a **sing
 | [`05_personal_assistant/`](./05_personal_assistant/README.md) | **Personal Assistant** | Groq native function/tool calling, persistent JSON task & note board, daily briefings |
 | [`06_educational_chatbot/`](./06_educational_chatbot/README.md) | **Educational Chatbot** | Pedagogical prompt engineering (Socratic, Step-by-Step, Debugger, Exam Coach), adaptive levels, study notes export |
 
+### Multi-Agent Platform (Shared `GROQ_API_KEY` + `HF_API_KEY`)
+| Folder | Topic | Key Concepts Covered |
+| :--- | :--- | :--- |
+| [`07_multi_agent_platform/`](./07_multi_agent_platform/README.md) | **Multi-Agent AI Intelligence Platform** | Full-stack Starlette REST + WebSocket/SSE backend, SQLite persistence, 7 specialized agents (Research, Coding, Image OCR/Vision, Voice STT/TTS, Data Analysis, Writing, General), Parallel & Sequential Orchestrator, SaaS Dashboard |
+
 ---
 
 ## 1. Global `.env` Setup
@@ -25,11 +30,11 @@ This workspace contains **six independent Python applications** sharing a **sing
 Open the root [`.env`](./.env) file and configure your keys:
 
 ```env
-# Hugging Face (Projects 01-03)
+# Hugging Face (Projects 01-03 & fallback for 07)
 HF_API_KEY=hf_your_actual_token_here
 HF_MODEL=meta-llama/Llama-3.1-8B-Instruct
 
-# Groq (Projects 04-06) — Get a key at https://console.groq.com/keys
+# Groq (Projects 04-07) — Get a key at https://console.groq.com/keys
 GROQ_API_KEY=gsk_your_actual_key_here
 GROQ_MODEL=llama-3.3-70b-versatile
 ```
@@ -60,4 +65,8 @@ streamlit run 03_ai_quiz_generator/app.py
 streamlit run 04_resume_analyzer/app.py
 streamlit run 05_personal_assistant/app.py
 streamlit run 06_educational_chatbot/app.py
+
+# Multi-Agent AI Intelligence Platform (Project 07)
+cd 07_multi_agent_platform
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```

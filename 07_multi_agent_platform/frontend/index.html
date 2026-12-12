@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI — Multi-Agent Intelligence Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Authentication Screen -->
+  <div id="auth-screen" class="auth-overlay hidden">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-logo">N</div>
+        <div>
+          <h1>NexusAI Platform</h1>
+          <p class="muted">Multi-Agent Orchestration & Multimodal Intelligence</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login-btn" class="tab-btn active" type="button">Sign In</button>
+        <button id="tab-register-btn" class="tab-btn" type="button">Create Account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Username or Email
+          <input id="login-identifier" type="text" required placeholder="engineer@example.com" />
+        </label>
+        <label>Password
+          <input id="login-password" type="password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary full-width">Sign In to Workspace</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>Username
+          <input id="reg-username" type="text" required minlength="2" placeholder="nakul_dev" />
+        </label>
+        <label>Email
+          <input id="reg-email" type="email" required placeholder="nakul@example.com" />
+        </label>
+        <label>Password (min 6 chars)
+          <input id="reg-password" type="password" required minlength="6" placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary full-width">Create Account</button>
+      </form>
+
+      <div id="auth-error" class="alert-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-logo">N</div>
+          <div>
+            <div class="brand-title">NexusAI</div>
+            <div class="brand-sub">Multi-Agent Core</div>
+          </div>
+        </div>
+        <button id="mobile-close-btn" class="icon-btn mobile-only" type="button" title="Close menu">✕</button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" type="button"><span>🏠</span> Dashboard</button>
+        <button class="nav-item" data-view="agents" type="button"><span>🤖</span> Agent Selection</button>
+        <button class="nav-item" data-view="chat" type="button"><span>💬</span> AI Chat Workspace</button>
+        <button class="nav-item" data-view="images" type="button"><span>🖼️</span> Image Processing</button>
+        <button class="nav-item" data-view="voice" type="button"><span>🎙️</span> Voice Interaction</button>
+        <button class="nav-item" data-view="monitor" type="button"><span>📡</span> Execution Monitor</button>
+        <button class="nav-item" data-view="history" type="button"><span>📜</span> Conversation History</button>
+        <button class="nav-item" data-view="settings" type="button"><span>⚙️</span> Settings & API</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="provider-pill" id="sidebar-provider-status">Checking providers...</div>
+        <div class="user-row">
+          <div>
+            <div id="sidebar-username" class="user-name">User</div>
+            <div id="sidebar-email" class="muted small">user@example.com</div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost small-btn" type="button">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" title="Open menu">☰</button>
+          <h2 id="view-title">Main Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <span id="active-selection-badge" class="pill pill-accent">0 Agents Selected</span>
+          <button id="theme-toggle-btn" class="btn btn-ghost" type="button" title="Toggle Dark/Light Mode">🌗 Theme</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. MAIN DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Agents</div>
+              <div class="kpi-value" id="kpi-agents">0</div>
+              <div class="kpi-sub">Specialized configurable units</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Orchestrated Runs</div>
+              <div class="kpi-value" id="kpi-executions">0</div>
+              <div class="kpi-sub">Single, parallel & sequential</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Tokens Tracked</div>
+              <div class="kpi-value" id="kpi-tokens">0</div>
+              <div class="kpi-sub">Across all LLM & Vision calls</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Saved Conversations</div>
+              <div class="kpi-value" id="kpi-convs">0</div>
+              <div class="kpi-sub">Persisted in SQLite</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Quick Workflow Launcher</h3>
+                <p class="muted">Pre-configured multi-agent pipelines powered by the central orchestrator.</p>
+              </div>
+            </div>
+            <div class="preset-grid">
+              <div class="preset-card">
+                <h4>🖼️ OCR → Research → Summary</h4>
+                <p class="muted">Sequential pipeline: extract image text, research context online, and write an executive brief.</p>
+                <button class="btn btn-secondary" onclick="applyPreset(['image','research','writing'],'sequential','images')" type="button">Launch Image Pipeline</button>
+              </div>
+              <div class="preset-card">
+                <h4>⚡ Parallel Research + Code</h4>
+                <p class="muted">Run Research Agent and Coding Agent concurrently for architecture + implementation.</p>
+                <button class="btn btn-secondary" onclick="applyPreset(['research','coding'],'parallel','chat')" type="button">Launch Parallel Team</button>
+              </div>
+              <div class="preset-card">
+                <h4>📊 Data Stats + Executive Report</h4>
+                <p class="muted">Sequential workflow: profile CSV statistics with pandas, then craft a stakeholder summary.</p>
+                <button class="btn btn-secondary" onclick="applyPreset(['data','writing'],'sequential','chat')" type="button">Launch Data Pipeline</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Orchestrator Executions</h3>
+              <button class="btn btn-ghost small-btn" onclick="refreshDashboard()" type="button">↻ Refresh</button>
+            </div>
+            <div id="dashboard-recent-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- 2. AGENT SELECTION PANEL -->
+        <section id="view-agents" class="view">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <button id="select-all-agents-btn" class="btn btn-secondary" type="button">Select All</button>
+                <button id="clear-agents-btn" class="btn btn-ghost" type="button">Clear Selection</button>
+              </div>
+              <div class="toolbar-group">
+                <label class="inline-label">Execution Mode:
+                  <select id="orchestration-mode">
+                    <option value="single">Single Agent Mode</option>
+                    <option value="parallel" selected>Multi-Agent Parallel Mode</option>
+                    <option value="sequential">Multi-Agent Sequential Mode</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div id="agent-cards-grid" class="agent-grid"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Execute Selected Agents</h3>
+            <p class="muted">Provide a prompt (and optionally attach files or inline CSV data) to run the selected agents through the backend orchestrator.</p>
+            <textarea id="agent-exec-prompt" rows="3" placeholder="e.g., Research current LLM inference optimization techniques and write a Python benchmarking script..."></textarea>
+            <div class="exec-attachments-row">
+              <label class="file-chip-input">
+                📎 Attach Images / Audio / CSV
+                <input id="agent-exec-files" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.wav,.mp3,.webm,.ogg,.m4a,.csv,.tsv,.json" />
+              </label>
+              <span id="agent-exec-files-label" class="muted small">No files attached</span>
+            </div>
+            <details class="csv-details">
+              <summary>Optional Inline CSV Data (for Data Analysis Agent)</summary>
+              <textarea id="agent-inline-csv" rows="4" placeholder="month,revenue,users&#10;Jan,12000,320&#10;Feb,15400,410&#10;Mar,19100,520"></textarea>
+            </details>
+            <div class="actions-end">
+              <button id="execute-selected-btn" class="btn btn-primary" type="button">🚀 Execute Selected Agents</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. AI CHAT INTERFACE -->
+        <section id="view-chat" class="view">
+          <div class="chat-layout">
+            <div class="panel chat-main">
+              <div class="chat-toolbar">
+                <div class="toolbar-group">
+                  <button id="new-chat-btn" class="btn btn-secondary small-btn" type="button">+ New Chat</button>
+                  <span id="chat-conv-label" class="muted small">New Conversation</span>
+                </div>
+                <div class="toolbar-group">
+                  <select id="chat-mode-select" class="compact-select">
+                    <option value="single">Single</option>
+                    <option value="parallel">Parallel</option>
+                    <option value="sequential">Sequential</option>
+                  </select>
+                  <button class="btn btn-ghost small-btn" onclick="navigateTo('agents')" type="button">Configure Agents</button>
+                </div>
+              </div>
+
+              <div id="chat-messages" class="chat-messages">
+                <div class="empty-state">Select one or more agents and send a message to start an orchestrated conversation.</div>
+              </div>
+
+              <div class="chat-composer">
+                <div id="chat-attached-bar" class="attached-chips hidden"></div>
+                <div class="composer-row">
+                  <label class="icon-btn upload-trigger" title="Attach image, audio, or CSV">
+                    📎
+                    <input id="chat-file-input" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.wav,.mp3,.webm,.ogg,.m4a,.csv,.tsv,.json" />
+                  </label>
+                  <textarea id="chat-input" rows="2" placeholder="Ask anything, paste code, or instruct your selected agent team..."></textarea>
+                  <button id="chat-send-btn" class="btn btn-primary" type="button">Send</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel chat-side">
+              <h4>Active Agent Team</h4>
+              <div id="chat-active-agents" class="pill-wrap"></div>
+              <hr class="divider" />
+              <h4>Dataset Quick Test</h4>
+              <p class="muted small">Paste CSV rows to analyze directly with the Data Analysis Agent:</p>
+              <textarea id="chat-inline-csv" rows="5" placeholder="product,sales,rating&#10;Alpha,420,4.7&#10;Beta,310,4.2"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. IMAGE PROCESSING WORKSPACE -->
+        <section id="view-images" class="view">
+          <div class="two-col">
+            <div class="panel">
+              <h3>Upload & Preview Images</h3>
+              <div id="image-dropzone" class="dropzone">
+                <p><strong>Drag & drop images here</strong> or click to browse</p>
+                <p class="muted small">Supports PNG, JPG, JPEG, WEBP, GIF, BMP (multiple images supported)</p>
+                <input id="image-file-input" type="file" multiple accept="image/*" />
+              </div>
+              <div id="image-preview-grid" class="preview-grid"></div>
+
+              <label>Analysis Mode
+                <select id="image-task-mode">
+                  <option value="general">Visual Q&A + General Interpretation</option>
+                  <option value="ocr">OCR Text Extraction (Verbatim)</option>
+                  <option value="objects">Object & Element Recognition</option>
+                </select>
+              </label>
+              <label>Image Prompt
+                <textarea id="image-prompt-input" rows="3" placeholder="What is happening in this image? Extract any text and summarize key details."></textarea>
+              </label>
+              <div class="toolbar">
+                <button id="analyze-images-btn" class="btn btn-primary" type="button">🖼️ Analyze with Vision Agent</button>
+                <button id="image-pipeline-btn" class="btn btn-secondary" type="button">🔗 Run Image → Research → Writing</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Structured Vision & OCR Results</h3>
+              <div id="image-analysis-output" class="result-box">
+                <div class="empty-state">Upload image(s) and click Analyze to inspect structured JSON results.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. VOICE INTERACTION WORKSPACE -->
+        <section id="view-voice" class="view">
+          <div class="two-col">
+            <div class="panel">
+              <h3>Microphone & Audio Input</h3>
+              <div class="voice-controls">
+                <button id="rec-start-btn" class="btn btn-primary" type="button">🎙️ Start Recording</button>
+                <button id="rec-stop-btn" class="btn btn-danger" type="button" disabled>⏹️ Stop Recording</button>
+                <span id="rec-status-badge" class="pill">Idle</span>
+              </div>
+              <canvas id="voice-visualizer" width="520" height="90" class="waveform-canvas"></canvas>
+
+              <label class="file-upload-block">Or Upload Audio File (.wav, .mp3, .webm, .ogg, .m4a)
+                <input id="voice-file-input" type="file" accept="audio/*" />
+              </label>
+
+              <div id="recorded-audio-box" class="audio-box hidden">
+                <div class="small muted">Input Audio Playback:</div>
+                <audio id="voice-input-player" controls></audio>
+              </div>
+
+              <div class="toolbar">
+                <label class="checkbox-label">
+                  <input id="voice-run-agent-chk" type="checkbox" checked />
+                  Process transcript with Voice AI Agent
+                </label>
+                <label class="checkbox-label">
+                  <input id="voice-tts-chk" type="checkbox" checked />
+                  Generate TTS Audio Reply
+                </label>
+              </div>
+              <button id="voice-submit-btn" class="btn btn-primary full-width" type="button" disabled>🎧 Transcribe & Process Voice</button>
+            </div>
+
+            <div class="panel">
+              <h3>Transcript & AI Speech Output</h3>
+              <div id="voice-transcript-box" class="result-box">
+                <div class="empty-state">Record from your microphone or upload an audio file to transcribe via Groq Whisper.</div>
+              </div>
+              <hr class="divider" />
+              <h4>Text-to-Speech Synthesizer</h4>
+              <div class="toolbar-group">
+                <select id="tts-voice-select">
+                  <option value="troy">Voice: Troy</option>
+                  <option value="diana">Voice: Diana</option>
+                  <option value="autumn">Voice: Autumn</option>
+                  <option value="hannah">Voice: Hannah</option>
+                  <option value="austin">Voice: Austin</option>
+                  <option value="daniel">Voice: Daniel</option>
+                </select>
+                <button id="tts-generate-btn" class="btn btn-secondary" type="button">🔊 Synthesize Speech</button>
+              </div>
+              <textarea id="tts-text-input" rows="2" placeholder="Enter text to synthesize via Groq Orpheus TTS..."></textarea>
+              <div id="tts-output-box" class="audio-box hidden">
+                <div class="small muted">AI Speech Playback:</div>
+                <audio id="tts-audio-player" controls></audio>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MULTI-AGENT EXECUTION MONITOR -->
+        <section id="view-monitor" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Live Orchestration Monitor</h3>
+                <p class="muted small" id="monitor-exec-meta">No execution selected yet.</p>
+              </div>
+              <div class="toolbar-group">
+                <span id="monitor-conn-badge" class="pill">Disconnected</span>
+                <span id="monitor-status-badge" class="pill">—</span>
+              </div>
+            </div>
+
+            <div id="monitor-agent-steps" class="steps-grid"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <h3>Final Combined Output</h3>
+              <div id="monitor-final-output" class="result-box">
+                <div class="empty-state">Run an agent workflow to view synthesized output and per-agent responses.</div>
+              </div>
+              <div id="monitor-charts" class="charts-container"></div>
+            </div>
+
+            <div class="panel">
+              <h3>Execution Logs & Metrics</h3>
+              <div id="monitor-metrics-row" class="mini-metrics"></div>
+              <div id="monitor-logs" class="log-console"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CONVERSATION HISTORY -->
+        <section id="view-history" class="view">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Saved Conversations</h3>
+                <button id="refresh-history-btn" class="btn btn-ghost small-btn" type="button">↻ Refresh</button>
+              </div>
+              <div id="history-list" class="list-stack"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Conversation Transcript</h3>
+                <button id="resume-conv-btn" class="btn btn-secondary small-btn hidden" type="button">Open in Chat</button>
+              </div>
+              <div id="history-detail" class="result-box">
+                <div class="empty-state">Select a conversation on the left to inspect messages and linked executions.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SETTINGS & API CONFIGURATION -->
+        <section id="view-settings" class="view">
+          <div class="two-col">
+            <div class="panel">
+              <h3>AI Provider & Model Configuration</h3>
+              <p class="muted small">API keys are loaded securely from server environment variables (<code>.env</code>) and never exposed to the browser.</p>
+              <div id="provider-health-cards" class="list-stack"></div>
+
+              <form id="settings-form" class="settings-form">
+                <label>Default Provider
+                  <select id="set-default-provider">
+                    <option value="groq">Groq Cloud (LPU)</option>
+                    <option value="huggingface">Hugging Face Inference Router</option>
+                  </select>
+                </label>
+                <label>Groq Text Model
+                  <select id="set-text-model"></select>
+                </label>
+                <label>Hugging Face Text Model
+                  <select id="set-hf-model"></select>
+                </label>
+                <label>Vision Model (Images & OCR)
+                  <select id="set-vision-model"></select>
+                </label>
+                <label>Speech-to-Text Model
+                  <select id="set-stt-model"></select>
+                </label>
+                <label>Text-to-Speech Model & Voice
+                  <div class="two-col-tight">
+                    <select id="set-tts-model"></select>
+                    <select id="set-tts-voice"></select>
+                  </div>
+                </label>
+                <button class="btn btn-primary" type="submit">💾 Save Model Configuration</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <h3>Individual Agent Configuration</h3>
+              <div id="agent-settings-list" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

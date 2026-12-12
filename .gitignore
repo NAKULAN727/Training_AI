@@ -12,3 +12,6 @@ __pycache__/
 01_ai_chatbot/history/*.json
 *.log
 05_personal_assistant/data/*.json
+
+07_multi_agent_platform/data/
+07_multi_agent_platform/uploads/
